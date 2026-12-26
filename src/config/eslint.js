@@ -1,72 +1,108 @@
-module.exports = {
-  parser: '@babel/eslint-parser',
-  parserOptions: {
-    requireConfigFile: false,
-    babelOptions: {
-      configFile: require.resolve('./babel.js'),
+const { fixupPluginRules } = require('@eslint/compat');
+const js = require('@eslint/js');
+const typescriptPlugin = require('@typescript-eslint/eslint-plugin');
+const importPlugin = require('eslint-plugin-import-x');
+const jsxA11yPlugin = require('eslint-plugin-jsx-a11y');
+const reactPlugin = require('eslint-plugin-react');
+const reactHooksPlugin = require('eslint-plugin-react-hooks');
+const globals = require('globals');
+
+const unusedVarsOptions = { ignoreRestSiblings: true, caughtErrors: 'none' };
+
+module.exports = [
+  {
+    name: 'packsy/ignores',
+    // output directories of packsy build and packsy dev
+    ignores: ['dist/**', 'lib/**'],
+  },
+  {
+    name: 'packsy/base',
+    files: ['**/*.{js,mjs,cjs,jsx,ts,tsx}'],
+    plugins: {
+      'import-x': importPlugin,
+      // these plugins still use APIs that were removed in ESLint 10
+      'jsx-a11y': fixupPluginRules(jsxA11yPlugin),
+      react: fixupPluginRules(reactPlugin),
+      'react-hooks': reactHooksPlugin,
     },
-  },
-  extends: ['airbnb', 'prettier'],
-  env: {
-    browser: true,
-    node: true,
-    es6: true,
-  },
-  rules: {
-    // eslint
-    'arrow-body-style': 'off',
-    'no-underscore-dangle': ['error', { allow: ['__typename'] }], // allow for graphql
-
-    // import
-    'import/prefer-default-export': 'off',
-    'import/extensions': [
-      'error',
-      'always',
-      {
-        pattern: {
-          js: 'never',
-          ts: 'never',
-          jsx: 'never',
-          tsx: 'never',
-        },
+    languageOptions: {
+      globals: {
+        ...globals.browser,
+        ...globals.node,
       },
-    ],
-
-    // jsx-a11y
-    'jsx-a11y/anchor-is-valid': 'off',
-
-    // react
-    'react/jsx-filename-extension': [
-      'error',
-      { extensions: ['.js', '.jsx', '.tsx'] },
-    ],
-    'react/prop-types': 'off', // deprecated
-    'react/require-default-props': 'off', // deprecated
-    'react/jsx-props-no-spreading': 'off', // we can allow spreading, because objects are well defined by Flow
-    'react/jsx-one-expression-per-line': 'off', // conflict with prettier
-    'react/jsx-indent': 'off', // conflict with prettier
-    'react/jsx-wrap-multilines': 'off', // conflict with prettier
-    'react/jsx-closing-tag-location': 'off', // conflict with prettier
-  },
-  overrides: [
-    {
-      files: ['**/*.ts?(x)'],
-      extends: ['plugin:@typescript-eslint/recommended'],
-      parser: '@typescript-eslint/parser',
       parserOptions: {
         ecmaFeatures: {
           jsx: true,
         },
-        warnOnUnsupportedTypeScriptVersion: true,
       },
-      plugins: ['@typescript-eslint'],
     },
-  ],
-  settings: {
-    'import/resolver': {
-      node: {
-        extensions: ['.js', '.jsx', '.ts', '.tsx'],
+    rules: {
+      ...js.configs.recommended.rules,
+      ...importPlugin.flatConfigs.recommended.rules,
+      ...jsxA11yPlugin.flatConfigs.recommended.rules,
+      ...reactPlugin.configs.flat.recommended.rules,
+
+      // eslint
+      'array-callback-return': ['error', { allowImplicit: true }],
+      eqeqeq: ['error', 'always', { null: 'ignore' }],
+      'no-eval': 'error',
+      'no-template-curly-in-string': 'error',
+      'no-unused-vars': ['error', unusedVarsOptions],
+      'no-var': 'error',
+      'prefer-const': 'error',
+
+      // import
+      'import-x/no-extraneous-dependencies': 'error',
+
+      // jsx-a11y
+      'jsx-a11y/anchor-is-valid': 'off',
+
+      // react
+      'react/prop-types': 'off', // deprecated
+      'react-hooks/rules-of-hooks': 'error',
+      'react-hooks/exhaustive-deps': 'warn',
+    },
+    settings: {
+      react: {
+        version: 'detect',
       },
+      'import-x/ignore': [
+        'node_modules',
+        '\\.(coffee|scss|css|less|hbs|svg|json)$',
+      ],
+      'import-x/resolver-next': [
+        importPlugin.createNodeResolver({
+          extensions: ['.js', '.jsx', '.d.ts', '.ts', '.tsx'],
+        }),
+      ],
     },
   },
-};
+  {
+    name: 'packsy/tests',
+    // replaces the /* eslint-env jest */ comments, which ESLint 10 rejects
+    files: [
+      '**/*.{test,spec}.{js,mjs,cjs,jsx,ts,tsx}',
+      '**/__tests__/**/*.{js,mjs,cjs,jsx,ts,tsx}',
+    ],
+    languageOptions: {
+      globals: globals.jest,
+    },
+  },
+  ...typescriptPlugin.configs['flat/recommended'].map((config) => ({
+    ...config,
+    files: ['**/*.{ts,tsx}'],
+  })),
+  {
+    name: 'packsy/typescript',
+    files: ['**/*.{ts,tsx}'],
+    rules: {
+      '@typescript-eslint/no-unused-vars': ['error', unusedVarsOptions],
+
+      // already checked by TypeScript
+      'import-x/default': 'off',
+      'import-x/named': 'off',
+      'import-x/namespace': 'off',
+      'import-x/no-named-as-default-member': 'off',
+    },
+  },
+];

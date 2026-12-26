@@ -2,7 +2,6 @@
 
 const command = process.argv[2];
 
-/* eslint-disable global-require */
 if (command === 'build') {
   require('./build');
 } else if (command === 'dev') {
@@ -16,8 +15,6 @@ if (command === 'build') {
 } else if (command === 'validate') {
   require('./validate');
 } else {
-  // eslint-disable-next-line no-console
   console.error(`Unknown command "${command}"`);
   process.exit(1);
 }
-/* eslint-enable */

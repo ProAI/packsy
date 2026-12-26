@@ -7,10 +7,12 @@ This package helps you to set up a new npm package blazing fast. Use eslint, pre
 ## Installation
 
 ```shell
-npm install packsy
+npm install --save-dev packsy eslint
 # or
-yarn add packsy
+yarn add --dev packsy eslint
 ```
+
+Packsy requires ESLint 10 and Node.js 20.19, 22.13 or 24 or newer.
 
 ## Commands
 
@@ -25,7 +27,44 @@ yarn add packsy
 
 ## Prettier and ESLint configs
 
-The package provides a default Prettier and ESLint configuration. See `.prettierrc.js` and `.eslintrc.js` in [packsy-starter](https://github.com/ProAI/packsy-starter) for usage.
+The package provides a default Prettier and ESLint configuration:
+
+```js
+// .prettierrc.js
+module.exports = require('packsy/config-prettier');
+```
+
+```js
+// eslint.config.js
+module.exports = require('packsy/config-eslint');
+```
+
+The ESLint config is a flat config, so it can be extended:
+
+```js
+// eslint.config.js
+const packsy = require('packsy/config-eslint');
+
+module.exports = [
+  ...packsy,
+  {
+    rules: {
+      // your overrides
+    },
+  },
+];
+```
+
+The output directories `dist` and `lib` are ignored, and Jest globals are defined for test files (`*.test.js`, `*.spec.js` and files in `__tests__`).
+
+### Migrating from 0.2
+
+- `.eslintrc.js` is no longer supported. Replace it with an `eslint.config.js` as shown above, and move the entries of `.eslintignore` to `ignores`.
+- Install `eslint` as a dev dependency of your package.
+- `eslint-config-airbnb` is replaced by the recommended rules of ESLint, typescript-eslint and the React, JSX accessibility and import plugins, so far fewer rules are enabled. Disable comments for rules that are no longer enabled are reported as warnings; `eslint --fix` removes them.
+- `eslint-plugin-import` is replaced by [`eslint-plugin-import-x`](https://github.com/un-ts/eslint-plugin-import-x). Rename the `import/` prefix of rules in your overrides and disable comments to `import-x/`.
+- `/* eslint-env */` comments are reported as errors by ESLint 10. Remove them.
+- `react-hooks/rules-of-hooks` and `react-hooks/exhaustive-deps` are now enabled.
 
 ## Development workflow (linked package)
 

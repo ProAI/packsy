@@ -60,7 +60,6 @@ function validatePkg() {
 
   if (errors.length > 0) {
     errors.forEach((error) => {
-      // eslint-disable-next-line no-console
       console.error(`Error in package.json: ${error}`);
     });
 

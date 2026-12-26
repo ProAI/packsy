@@ -72,7 +72,6 @@ function buildESM() {
 
 function buildUMD(config) {
   const globals = peerDeps.reduce((globalDeps, dep) => {
-    // eslint-disable-next-line no-param-reassign
     globalDeps[dep] = capitalize(camelcase(dep));
 
     return globalDeps;
