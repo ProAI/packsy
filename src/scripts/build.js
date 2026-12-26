@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 const path = require('path');
-const spawn = require('cross-spawn');
+const { spawnSync } = require('cross-spawn');
 const { resolveBin, configDir, clearDirectory } = require('../utils');
 
 const customArgs = process.argv.slice(process.argv[2] === 'build' ? 3 : 2);
@@ -35,9 +35,9 @@ const args = [
   }),
 ];
 
-const result = spawn.sync(bin, args, { stdio: 'inherit' });
+const result = spawnSync(bin, args, { stdio: 'inherit' });
 
 // Automatically stage .size-snapshot.json
-spawn.sync('git', ['add', '.size-snapshot.json']);
+spawnSync('git', ['add', '.size-snapshot.json']);
 
 process.exit(result.status);

@@ -12,7 +12,7 @@ npm install --save-dev packsy eslint
 yarn add --dev packsy eslint
 ```
 
-Packsy requires ESLint 10 and Node.js 20.19, 22.13 or 24 or newer.
+Packsy requires ESLint 10 and Node.js 22.22.1 or 24 or newer.
 
 ## Commands
 
@@ -57,8 +57,28 @@ module.exports = [
 
 The output directories `dist` and `lib` are ignored, and Jest globals are defined for test files (`*.test.js`, `*.spec.js` and files in `__tests__`).
 
-### Migrating from 0.2
+## Pre-commit hook
 
+Packsy uses [husky](https://typicode.github.io/husky/) 9 for git hooks. Add a `prepare` script to your `package.json` and run `npm install` to set up husky:
+
+```json
+{
+  "scripts": {
+    "prepare": "husky"
+  }
+}
+```
+
+Then create the file `.husky/pre-commit` with the following content:
+
+```shell
+packsy pre-commit
+```
+
+## Migrating from 0.2
+
+- Node.js 20 is no longer supported.
+- husky is updated from version 4 to 9, which ignores the `husky` entry in `package.json`, so **your pre-commit hook no longer runs until you migrate it**. Remove the entry and set up the hook as shown above.
 - `.eslintrc.js` is no longer supported. Replace it with an `eslint.config.js` as shown above, and move the entries of `.eslintignore` to `ignores`.
 - Install `eslint` as a dev dependency of your package.
 - `eslint-config-airbnb` is replaced by the recommended rules of ESLint, typescript-eslint and the React, JSX accessibility and import plugins, so far fewer rules are enabled. Disable comments for rules that are no longer enabled are reported as warnings; `eslint --fix` removes them.

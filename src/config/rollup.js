@@ -20,10 +20,11 @@ const deps = Object.keys(pkg.dependencies || {});
 
 const makeExternalTest = (config) => {
   const external = config.format === 'umd' ? peerDeps : deps.concat(peerDeps);
-  const externalPattern = new RegExp(`^(${external.join('|')})($|/)`);
 
   return (id) => {
-    const isDep = externalPattern.test(id);
+    const isDep = external.some(
+      (dep) => id === dep || id.startsWith(`${dep}/`),
+    );
 
     if (config.format === 'umd') {
       return isDep;

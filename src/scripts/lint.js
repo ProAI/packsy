@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const spawn = require('cross-spawn');
+const { spawnSync } = require('cross-spawn');
 const yargsParser = require('yargs-parser');
 const { resolveBin } = require('../utils');
 
@@ -11,6 +11,6 @@ if (yargsParser(args)._.length === 0) {
   args.push('.');
 }
 
-const result = spawn.sync(bin, args, { stdio: 'inherit' });
+const result = spawnSync(bin, args, { stdio: 'inherit' });
 
 process.exit(result.status);

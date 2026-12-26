@@ -1,5 +1,5 @@
 #!/usr/bin/env node
-const spawn = require('cross-spawn');
+const { spawnSync } = require('cross-spawn');
 const { resolveBin, validatePkg } = require('../utils');
 
 // Validate package.json first.
@@ -9,7 +9,7 @@ if (!validatePkg()) {
 
 // Lint files second.
 const bin = resolveBin('eslint');
-const result = spawn.sync(bin, ['.'], { stdio: 'inherit' });
+const result = spawnSync(bin, ['.'], { stdio: 'inherit' });
 
 // TODO: Run tests.
 

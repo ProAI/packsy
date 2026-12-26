@@ -1,7 +1,7 @@
 #!/usr/bin/env node
 const fs = require('fs');
 const path = require('path');
-const spawn = require('cross-spawn');
+const { spawnSync } = require('cross-spawn');
 const {
   pkg,
   pkgDir,
@@ -36,13 +36,14 @@ const args = [
   '--out-dir',
   path.join(relativePkgDir, 'lib'),
   path.join(relativePkgDir, 'src'),
-  ...customArgs,
+  // --no-watch is an option of packsy, Babel does not know it.
+  ...customArgs.filter((arg) => arg !== '--no-watch'),
 ];
 
 if (!customArgs.includes('--no-watch')) {
   args.push('--watch');
 }
 
-const result = spawn.sync(bin, args, { stdio: 'inherit' });
+const result = spawnSync(bin, args, { stdio: 'inherit' });
 
 process.exit(result.status);
