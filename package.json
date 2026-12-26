@@ -73,6 +73,14 @@
     "eslint": "^10.0.0",
     "typescript": ">= 5"
   },
+  "overrides": {
+    "eslint-plugin-jsx-a11y": {
+      "eslint": "$eslint"
+    },
+    "eslint-plugin-react": {
+      "eslint": "$eslint"
+    }
+  },
   "husky": {
     "hooks": {
       "pre-commit": "node ./src/scripts/pre-commit.js"
