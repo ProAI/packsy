@@ -6,14 +6,16 @@ const { nodeResolve } = require('@rollup/plugin-node-resolve');
 const json = require('@rollup/plugin-json');
 const terser = require('@rollup/plugin-terser');
 const camelcase = require('lodash.camelcase');
-const { pkg, pkgDir } = require('../utils');
+const { pkg, pkgDir, sourceExtensions, getEntry } = require('../utils');
 const babelConfig = require('./babel');
 
 const capitalize = (s) => s[0].toUpperCase() + s.slice(1);
 
 const relativePkgDir = path.relative(process.cwd(), pkgDir);
-const input = path.join(relativePkgDir, 'src/index.js');
+const input = path.join(relativePkgDir, getEntry());
 const distDir = path.join(relativePkgDir, 'dist');
+
+const resolveExtensions = [...sourceExtensions, '.json'];
 
 const peerDeps = Object.keys(pkg.peerDependencies || {});
 const deps = Object.keys(pkg.dependencies || {});
@@ -47,8 +49,12 @@ function buildCJS() {
     // For cjs all dependencies are external.
     external: makeExternalTest({ format: 'cjs' }),
     plugins: [
-      babel({ ...babelConfig, babelHelpers: 'bundled' }),
-      nodeResolve(),
+      babel({
+        ...babelConfig,
+        extensions: sourceExtensions,
+        babelHelpers: 'bundled',
+      }),
+      nodeResolve({ extensions: resolveExtensions }),
       json(),
     ],
   };
@@ -64,8 +70,12 @@ function buildESM() {
     // For esm all dependencies are external.
     external: makeExternalTest({ format: 'esm' }),
     plugins: [
-      babel({ ...babelConfig, babelHelpers: 'bundled' }),
-      nodeResolve(),
+      babel({
+        ...babelConfig,
+        extensions: sourceExtensions,
+        babelHelpers: 'bundled',
+      }),
+      nodeResolve({ extensions: resolveExtensions }),
       json(),
     ],
   };
@@ -93,10 +103,11 @@ function buildUMD(config) {
     plugins: [
       babel({
         ...babelConfig,
+        extensions: sourceExtensions,
         exclude: /node_modules/,
         babelHelpers: 'bundled',
       }),
-      nodeResolve(),
+      nodeResolve({ extensions: resolveExtensions }),
       commonjs({ include: /node_modules/ }),
       json(),
       replace({

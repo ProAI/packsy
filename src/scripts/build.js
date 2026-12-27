@@ -1,7 +1,13 @@
 #!/usr/bin/env node
 const path = require('path');
 const { spawnSync } = require('cross-spawn');
-const { resolveBin, configDir, clearDirectory } = require('../utils');
+const {
+  resolveBin,
+  configDir,
+  clearDirectory,
+  hasTypeScript,
+  getDeclarationArgs,
+} = require('../utils');
 
 const customArgs = process.argv.slice(process.argv[2] === 'build' ? 3 : 2);
 
@@ -20,6 +26,8 @@ const rollupArgs = [
   ...customArgs,
 ];
 
+const toCommand = (commandArgs) => JSON.stringify(commandArgs.join(' '));
+
 const bin = resolveBin('concurrently');
 const args = [
   '--raw',
@@ -31,8 +39,12 @@ const args = [
       ...rollupArgs,
     ];
 
-    return JSON.stringify(formatArgs.join(' '));
+    return toCommand(formatArgs);
   }),
+  // Create declarations.
+  ...(hasTypeScript()
+    ? [toCommand([resolveBin('tsc'), ...getDeclarationArgs()])]
+    : []),
 ];
 
 const result = spawnSync(bin, args, { stdio: 'inherit' });

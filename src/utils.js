@@ -28,10 +28,49 @@ const pkgDir = path.dirname(pkgPath);
 const packsyDir = path.join(__dirname, '..');
 const configDir = path.join(__dirname, 'config');
 
+// file extensions of the source files that are compiled
+const sourceExtensions = ['.js', '.jsx', '.mjs', '.cjs', '.ts', '.tsx'];
+
 const which = rawWhich(packsyDir);
 
 function resolveBin(modName) {
   return which.sync(modName);
+}
+
+// Returns the path of the entry file relative to the package directory.
+function getEntry() {
+  const entry = ['index.js', 'index.jsx', 'index.ts', 'index.tsx']
+    .map((file) => path.join('src', file))
+    .find((file) => fs.existsSync(path.join(pkgDir, file)));
+
+  return entry || path.join('src', 'index.js');
+}
+
+// A package with a tsconfig.json is type checked, and its declarations are
+// part of the build.
+function hasTypeScript() {
+  return fs.existsSync(path.join(pkgDir, 'tsconfig.json'));
+}
+
+// Arguments of tsc to create the declarations. The package can use a
+// tsconfig.build.json, e.g. if tsconfig.json also includes the tests.
+function getDeclarationArgs() {
+  const buildConfig = path.join(pkgDir, 'tsconfig.build.json');
+
+  return [
+    '--project',
+    fs.existsSync(buildConfig)
+      ? buildConfig
+      : path.join(pkgDir, 'tsconfig.json'),
+    '--noEmit',
+    'false',
+    '--declaration',
+    '--emitDeclarationOnly',
+    '--rootDir',
+    path.join(pkgDir, 'src'),
+    '--outDir',
+    path.join(pkgDir, 'dist', 'types'),
+  ];
 }
 
 function clearDirectory(dir) {
@@ -76,6 +115,10 @@ module.exports = {
   resolveBin,
   pkg,
   fileExtensions,
+  sourceExtensions,
+  getEntry,
+  hasTypeScript,
+  getDeclarationArgs,
   clearDirectory,
   validatePkg,
 };

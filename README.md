@@ -23,7 +23,7 @@ Packsy requires ESLint 10 and Node.js 22.22.1 or 24 or newer.
 | `packsy format`     | Formats all files. All Prettier cli options can be used.                 |
 | `packsy lint`       | Lints all files. All ESLint cli options can be used.                     |
 | `packsy pre-commit` | Formats and lints all staged files, validates `package.json`.            |
-| `packsy validate`   | Lints all files. validates `package.json`.                               |
+| `packsy validate`   | Lints and type checks all files, validates `package.json`.               |
 
 ## Prettier and ESLint configs
 
@@ -56,6 +56,18 @@ module.exports = [
 ```
 
 The output directories `dist` and `lib` are ignored, and Jest globals are defined for test files (`*.test.js`, `*.spec.js` and files in `__tests__`).
+
+## TypeScript
+
+The entry file can be `src/index.js`, `.jsx`, `.ts` or `.tsx`, and JavaScript and TypeScript files can be mixed. If the package has a `tsconfig.json`, `packsy validate` also checks the types, and `packsy build` and `packsy dev` create declarations in `dist/types`:
+
+```json
+{
+  "types": "dist/types/index.d.ts"
+}
+```
+
+Declarations are created for all files that `tsconfig.json` includes, and these must be in `src`. If it includes other files, e.g. the tests, add a `tsconfig.build.json` that only includes `src`.
 
 ## Pre-commit hook
 

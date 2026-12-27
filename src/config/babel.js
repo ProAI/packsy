@@ -11,6 +11,10 @@ module.exports = {
       },
     ],
     require.resolve('@babel/preset-react'),
-    require.resolve('@babel/preset-typescript'),
+    [
+      require.resolve('@babel/preset-typescript'),
+      // Keep class fields without a value, like TypeScript does.
+      { allowDeclareFields: true },
+    ],
   ],
 };
